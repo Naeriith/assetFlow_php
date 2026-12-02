@@ -69,3 +69,74 @@ testHttp(
     str_contains($page['contenu'], 'Page introuvable')
 );
 
+
+$page = getPage($baseUrl . '/index.php?' . http_build_query([
+    'route' => 'assets',
+    'search' => 'AST-00003'
+]));
+
+testHttp(
+    'Recherche par code inventaire',
+    str_contains($page['contenu'], 'AST-00003')
+);
+
+testHttp(
+    'Recherche ciblée : aucun autre matériel',
+    !str_contains($page['contenu'], 'AST-00001')
+);
+
+$page = getPage($baseUrl . '/index.php?' . http_build_query([
+    'route' => 'assets',
+    'search' => 'Lenovo'
+]));
+
+testHttp(
+    'Recherche par désignation',
+    str_contains($page['contenu'], 'Lenovo')
+);
+
+$page = getPage($baseUrl . '/index.php?' . http_build_query([
+    'route' => 'assets',
+    'type' => 'ecran'
+]));
+
+testHttp(
+    'Filtre par type écran',
+    str_contains($page['contenu'], 'AST-00004')
+        && str_contains($page['contenu'], 'AST-00005')
+        && !str_contains($page['contenu'], 'AST-00001')
+);
+
+$page = getPage($baseUrl . '/index.php?' . http_build_query([
+    'route' => 'assets',
+    'statut' => 'disponible'
+]));
+
+testHttp(
+    'Filtre par statut disponible',
+    str_contains($page['contenu'], 'AST-00003')
+        && !str_contains($page['contenu'], 'AST-00001')
+);
+
+$page = getPage($baseUrl . '/index.php?' . http_build_query([
+    'route' => 'assets',
+    'available' => '1'
+]));
+
+testHttp(
+    'Filtre matériels déployables',
+    str_contains($page['contenu'], 'AST-00003')
+        && !str_contains($page['contenu'], 'AST-00001')
+);
+
+$page = getPage($baseUrl . '/index.php?' . http_build_query([
+    'route' => 'assets',
+    'type' => 'laptop',
+    'statut' => 'disponible'
+]));
+
+testHttp(
+    'Combinaison type et statut',
+    str_contains($page['contenu'], 'AST-00003')
+        && !str_contains($page['contenu'], 'AST-00002')
+);
